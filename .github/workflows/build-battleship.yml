@@ -1,0 +1,33 @@
+name: Build Battleship Fleet Command APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip Project
+        run: |
+          if [ -f BattleshipFleetAndroid.zip ]; then
+            rm -rf BattleshipFleetAndroid
+            unzip -o BattleshipFleetAndroid.zip -d .
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build Debug APK
+        working-directory: BattleshipFleetAndroid
+        run: gradle assembleDebug --stacktrace
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BattleshipFleet-debug-apk-v2
+          path: BattleshipFleetAndroid/app/build/outputs/apk/debug/*.apk
